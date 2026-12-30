@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ShopSphere — Thoughtful Everyday Essentials</title>
+  <meta name="description" content="Curated everyday essentials, electronics, homeware, and fashion delivered simply.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="announce-bar">
+    Free delivery on orders ₹999+ &nbsp;·&nbsp; Use <strong>WELCOME10</strong> for 10% off or <strong>SAVE200</strong> on orders ₹1,500+
+  </div>
+
+  <header class="topbar">
+    <a class="brand" href="#shop" onclick="event.preventDefault();showPage('shop')">
+      <span class="brand-mark">S</span>
+      <span>ShopSphere</span>
+    </a>
+
+    <nav id="mainNav" aria-label="Primary">
+      <a href="#shop" data-nav="shop" class="active" onclick="event.preventDefault();showPage('shop')">Shop</a>
+      <a href="#wishlist" data-nav="wishlist" onclick="event.preventDefault();showPage('wishlist')">Wishlist <span id="wishCount" class="nav-pill hidden">0</span></a>
+      <a href="#orders" data-nav="orders" onclick="event.preventDefault();showPage('orders')">My orders</a>
+      <a href="#profile" data-nav="profile" id="profileNav" class="hidden" onclick="event.preventDefault();showPage('profile')">Profile</a>
+      <a href="#admin" data-nav="admin" id="adminNav" class="hidden" onclick="event.preventDefault();showPage('admin')">Admin</a>
+    </nav>
+
+    <div class="header-actions">
+      <button class="bag-btn" onclick="showPage('cart')" aria-label="Shopping bag">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+        <span class="bag-label">Bag</span>
+        <span id="cartCount" class="count">0</span>
+      </button>
+      <button id="accountBtn" class="outline-btn" onclick="openAuth('login')">Login</button>
+      <button id="logoutBtn" class="outline-btn hidden" onclick="logout()">Logout</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- SHOP PAGE -->
+    <section id="shopPage" class="page active-page">
+      <div class="hero">
+        <div class="hero-copy">
+          <span class="eyebrow">THE EVERYDAY EDIT · 2026</span>
+          <h1>Good finds.<br><em>Better days.</em></h1>
+          <p>Thoughtfully picked essentials across tech, homeware, accessories, and everyday style — built to last and priced honestly.</p>
+          <div class="hero-actions">
+            <button class="primary-btn" onclick="document.getElementById('catalog').scrollIntoView({behavior:'smooth'})">
+              Explore collection <span class="arrow">→</span>
+            </button>
+            <button class="ghost-btn" onclick="applyQuickPromo()">Copy WELCOME10</button>
+          </div>
+        </div>
+        <div class="hero-art">
+          <div class="hero-circle"></div>
+          <img src="https://images.unsplash.com/photo-1490312278390-ab64016e0aa9?w=900" alt="Curated lifestyle essentials" onerror="this.src='https://placehold.co/600x700/e3e9dc/526c52?text=ShopSphere'">
+          <div class="hero-float">
+            <span class="float-dot"></span>
+            <div>
+              <strong>Curated quality</strong>
+              <small>Verified customer ratings</small>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="trust-strip">
+        <div class="trust-item">
+          <span class="trust-icon">🚚</span>
+          <div><strong>Free Delivery</strong><small>Orders over ₹999</small></div>
+        </div>
+        <div class="trust-item">
+          <span class="trust-icon">↩</span>
+          <div><strong>Easy Cancellation</strong><small>Instant stock restore</small></div>
+        </div>
+        <div class="trust-item">
+          <span class="trust-icon">🏷</span>
+          <div><strong>Promo Rewards</strong><small>Save up to ₹500</small></div>
+        </div>
+        <div class="trust-item">
+          <span class="trust-icon">★</span>
+          <div><strong>Honest Reviews</strong><small>Rate your purchases</small></div>
+        </div>
+      </div>
+
+      <div class="catalog-head" id="catalog">
+        <div>
+          <span class="eyebrow">CURATED FOR YOU</span>
+          <h2>Shop the collection</h2>
+        </div>
+        <p id="resultSummary" class="muted">Loading catalog…</p>
+      </div>
+
+      <div class="filter-bar">
+        <div class="search-wrap">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input id="searchInput" class="search-input" type="search" placeholder="Search products, categories, descriptions…" oninput="debouncedLoadProducts()">
+        </div>
+        <div class="filter-controls">
+          <input id="minPriceInput" class="mini-field" type="number" min="0" placeholder="Min ₹" aria-label="Minimum price" oninput="debouncedLoadProducts()">
+          <span class="muted">–</span>
+          <input id="maxPriceInput" class="mini-field" type="number" min="0" placeholder="Max ₹" aria-label="Maximum price" oninput="debouncedLoadProducts()">
+          <label class="toggle-chip">
+            <input type="checkbox" id="inStockOnly" onchange="loadProducts()">
+            <span>In stock</span>
+          </label>
+          <select id="sortSelect" class="sort-field" aria-label="Sort products" onchange="loadProducts()">
+            <option value="newest">Sort: Newest</option>
+            <option value="price_asc">Price: Low to high</option>
+            <option value="price_desc">Price: High to low</option>
+            <option value="rating">Top rated</option>
+            <option value="name">Name: A–Z</option>
+          </select>
+          <button id="clearFiltersBtn" class="link-btn hidden" onclick="clearFilters()">Reset</button>
+        </div>
+      </div>
+
+      <div id="categories" class="categories" role="tablist" aria-label="Categories"></div>
+      <div id="productGrid" class="product-grid"><p class="muted">Loading products…</p></div>
+    </section>
+
+    <!-- WISHLIST PAGE -->
+    <section id="wishlistPage" class="page hidden">
+      <div class="page-heading">
+        <div>
+          <span class="eyebrow">SAVED FOR LATER</span>
+          <h1>Your wishlist</h1>
+        </div>
+      </div>
+      <div id="wishlistContent"></div>
+    </section>
+
+    <!-- CART PAGE -->
+    <section id="cartPage" class="page hidden">
+      <div class="page-heading">
+        <div>
+          <span class="eyebrow">YOUR SELECTION</span>
+          <h1>Shopping bag</h1>
+        </div>
+        <button class="outline-btn" onclick="showPage('shop')">← Continue shopping</button>
+      </div>
+      <div id="cartContent"></div>
+    </section>
+
+    <!-- CHECKOUT PAGE -->
+    <section id="checkoutPage" class="page hidden">
+      <div class="page-heading">
+        <div>
+          <span class="eyebrow">ALMOST YOURS</span>
+          <h1>Checkout</h1>
+        </div>
+        <button class="outline-btn" onclick="showPage('cart')">← Back to bag</button>
+      </div>
+      <div id="checkoutContent"></div>
+    </section>
+
+    <!-- ORDERS PAGE -->
+    <section id="ordersPage" class="page hidden">
+      <div class="page-heading">
+        <div>
+          <span class="eyebrow">ORDER HISTORY</span>
+          <h1>Your orders</h1>
+        </div>
+      </div>
+      <div id="ordersContent"></div>
+    </section>
+
+    <!-- PROFILE PAGE -->
+    <section id="profilePage" class="page hidden">
+      <div class="page-heading">
+        <div>
+          <span class="eyebrow">YOUR ACCOUNT</span>
+          <h1>Profile & addresses</h1>
+        </div>
+      </div>
+      <div id="profileContent"></div>
+    </section>
+
+    <!-- ADMIN PAGE -->
+    <section id="adminPage" class="page hidden">
+      <div class="page-heading">
+        <div>
+          <span class="eyebrow">STORE CONTROL</span>
+          <h1>Admin dashboard</h1>
+        </div>
+        <div class="admin-head-actions">
+          <button class="outline-btn" onclick="exportOrdersCsv()">↓ Export Orders CSV</button>
+          <button class="primary-btn small-pad" onclick="openProductEditor()">+ Add product</button>
+        </div>
+      </div>
+      <div id="adminTabs" class="tabs">
+        <button class="tab active" data-tab="overview" onclick="switchAdminTab('overview')">Overview</button>
+        <button class="tab" data-tab="products" onclick="switchAdminTab('products')">Products</button>
+        <button class="tab" data-tab="orders" onclick="switchAdminTab('orders')">Orders</button>
+        <button class="tab" data-tab="promos" onclick="switchAdminTab('promos')">Promo Codes</button>
+      </div>
+      <div id="adminContent"></div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="brand footer-brand"><span class="brand-mark">S</span> ShopSphere</div>
+    <p>Everyday essentials, thoughtfully selected and delivered simply.</p>
+    <small>© 2026 ShopSphere · Full-stack e-commerce demo project · Demo checkout (no real payment processed).</small>
+  </footer>
+
+  <!-- Auth Modal -->
+  <div id="modal" class="modal hidden" role="dialog" aria-modal="true" onclick="if(event.target===this)closeAuth()">
+    <div class="modal-card">
+      <button class="close" onclick="closeAuth()" aria-label="Close">×</button>
+      <div id="authContent"></div>
+    </div>
+  </div>
+
+  <!-- Product Detail Modal -->
+  <div id="productModal" class="modal hidden" role="dialog" aria-modal="true" onclick="if(event.target===this)closeProductModal()">
+    <div class="modal-card modal-wide">
+      <button class="close" onclick="closeProductModal()" aria-label="Close">×</button>
+      <div id="productModalContent"></div>
+    </div>
+  </div>
+
+  <!-- Admin Product Editor Modal -->
+  <div id="productEditorModal" class="modal hidden" role="dialog" aria-modal="true" onclick="if(event.target===this)closeProductEditor()">
+    <div class="modal-card modal-medium">
+      <button class="close" onclick="closeProductEditor()" aria-label="Close">×</button>
+      <div id="productEditorContent"></div>
+    </div>
+  </div>
+
+  <!-- Invoice / Receipt Modal -->
+  <div id="invoiceModal" class="modal hidden" role="dialog" aria-modal="true" onclick="if(event.target===this)closeInvoice()">
+    <div class="modal-card modal-medium printable-area">
+      <button class="close no-print" onclick="closeInvoice()" aria-label="Close">×</button>
+      <div id="invoiceContent"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>
